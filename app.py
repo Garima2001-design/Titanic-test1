@@ -1,32 +1,33 @@
-import streamlit as st
 import seaborn as sns
 import matplotlib.pyplot as plt
 
-st.title("Seaborn Charts Demo")
+df = sns.load_dataset('titanic')
+df.head()
+df.info()
+df.isnull().sum()
+df_clean = df.dropna(subset=['age', 'embarked'])
 
-# Load sample dataset
-df = sns.load_dataset('tips')
+plt.figure(figsize=(8, 5))
+sns.countplot(data=df_clean, x='class', hue='survived')
+plt.title('Survival Count by Passenger Class')
 
-# Chart 1: Histogram
-st.header("1. Distribution of Total Bill")
-fig1, ax1 = plt.subplots()
-sns.histplot(df['total_bill'], bins=20, ax=ax1)
-st.pyplot(fig1)
+plt.figure(figsize=(8, 5))
+sns.histplot(data=df_clean, x='age', hue='survived', bins=30, kde=True)
+plt.title('Age Distribution: Survivors vs Non-Survivors')
 
-# Chart 2: Scatter Plot
-st.header("2. Tip vs Total Bill")
-fig2, ax2 = plt.subplots()
-sns.scatterplot(data=df, x='total_bill', y='tip', ax=ax2)
-st.pyplot(fig2)
+survival_by_gender = df_clean.groupby('sex')['survived'].mean() * 100
+survival_by_gender
 
-# Chart 3: Box Plot
-st.header("3. Tips by Day")
-fig3, ax3 = plt.subplots()
-sns.boxplot(data=df, x='day', y='tip', ax=ax3)
-st.pyplot(fig3)
+plt.figure(figsize=(8, 5))
+sns.barplot(x=survival_by_gender.index, y=survival_by_gender.values)
+plt.title('Survival Rate by Gender (%)')
+plt.ylabel('Survival Rate (%)')
 
-# Chart 4: Correlation Heatmap
-st.header("4. Correlation Matrix")
-fig4, ax4 = plt.subplots()
-sns.heatmap(df.corr(numeric_only=True), annot=True, cmap='coolwarm', ax=ax4)
-st.pyplot(fig4)
+avg_fare_by_class = df_clean.groupby('class')['fare'].mean()
+avg_fare_by_class
+
+plt.figure(figsize=(8, 5))
+avg_fare_by_class.plot(kind='bar', color=['#F18F01', '#C73E1D', '#6A994E'])
+plt.title('Average Fare Paid by Class')
+plt.ylabel('Average Fare ($)')
+
